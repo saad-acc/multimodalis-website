@@ -2,7 +2,7 @@
    Map, ports and routes come from the live site's globe (site/assets/js/globe.js @ 4faf2ff, "Globe routes v4"):
    - land: site/assets/img/multimodalis-globe-world-fill.png, reduced to a small land mask (multimodalis-globe-land-mask.png)
    - ports/hubs (CITIES) and the surface route pool (ROUTES) are copied verbatim from that file
-   - trip logic (21 surface slots over the route pool, 6 air slots with random port pairs, speeds, trail lengths, timing) is the same.
+   - trip logic (21 surface slots over the route pool, 6 air slots with random port pairs, trail lengths, timing) is the same, except the trip speeds, which are deliberately 0.7× the live speeds (Saad, 2026-12-08).
    The routes are decorative illustrations between well-known ports/hubs: no claim that Multimodalis operates these lanes. */
 (function () {
   var cv = document.getElementById('hz-globe');
@@ -122,14 +122,19 @@
   CITIES.forEach(function (c) { CITY[c.name] = c; c.v = V(c.lat, c.lng); });
   function nodeV(p) { return typeof p === 'string' ? CITY[p].v : V(p[0], p[1]); }
 
-  /* ── Modes. Speeds (rad/s of arc) and trail lengths (fraction of the path) are the live site's MODE_CFG.
+  /* ── Modes. Base speeds (rad/s of arc) and trail lengths (fraction of the path) are the live site's MODE_CFG.
+        Deliberate override (Saad, 2026-12-08: "only to the animated transport modes (all 4 of them) please reduce the speed by 30%"):
+        trip speed = live speed × SPEED_FACTOR 0.7 → air 0.665, sea 0.266, rail 0.294, road 0.21 rad/s.
+        Trail lengths, the +0.6 s and the 1.2 s gap/fade are unchanged.
         Colors: brand mode colors; road uses road.300 (#949BA5) so it reads on the dark globe. ── */
+  var SPEED_FACTOR = 0.7;
   var M = {
-    air:  { c: '#037AE2', speed: .95, trail: .22, w: 2 },
-    sea:  { c: '#0294AB', speed: .38, trail: .16, w: 2.3 },
-    rail: { c: '#D11767', speed: .42, trail: .16, w: 2.2 },
-    road: { c: '#949BA5', speed: .30, trail: .20, w: 2.4 }
+    air:  { c: '#037AE2', live: .95, trail: .22, w: 2 },
+    sea:  { c: '#0294AB', live: .38, trail: .16, w: 2.3 },
+    rail: { c: '#D11767', live: .42, trail: .16, w: 2.2 },
+    road: { c: '#949BA5', live: .30, trail: .20, w: 2.4 }
   };
+  Object.keys(M).forEach(function (k) { M[k].speed = M[k].live * SPEED_FACTOR; });
   var SURFACE_SLOTS = 21, AIR_SLOTS = [0.3, 1.8, 3.0, 4.2, 5.6, 6.8], AIR_MIN_ANG = 1500 / 6371, AIR_MAX_ANG = 2.8, GAP = 1.2;
   var STEP = .012, SURFACE_R = 1.008, AIR_MAX_H = .26;
 
