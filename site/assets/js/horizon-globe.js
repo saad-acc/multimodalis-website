@@ -113,9 +113,11 @@
   var lon0, lat0 = 4;
   function frame(t) {
     var w = W, h = H; ptr.x += (ptr.tx - ptr.x) * .06; var pt = ptr;
-    /* Globe rotation – unchanged from hero option 01 (Horizon): base longitude 58° (28° below 760px),
-       oscillation amplitude 9°, rate 0.11 rad/s (t in seconds), cursor drift 6°. */
-    lon0 = (w < 760 ? 28 : 58) + 9 * Math.sin(t * .11) + pt.x * 6;
+    /* Globe rotation – slow continuous spin (Saad, 2026-12-08: "give the globe a slow spin"): same base longitude as
+       hero option 01 (58°, 28° below 760px) so the first frame matches, then -3°/s (one turn ≈ 120 s). The minus sign
+       makes surface features drift to the right, i.e. the globe turns eastward as seen by the viewer. Sway removed;
+       cursor drift 6° kept. Reduced motion: still frame at t = 0. */
+    lon0 = (w < 760 ? 28 : 58) - (t * 3) % 360 + pt.x * 6;
     var co = Math.cos(lon0 * D), so = Math.sin(lon0 * D), c2 = Math.cos(lat0 * D), s2 = Math.sin(lat0 * D);
     function pr(p, o, k) { var x = p[0] * co - p[2] * so, z = p[2] * co + p[0] * so, y = p[1] * c2 - z * s2; o[k] = cx + Rr * x; o[k + 1] = cy - Rr * y; o[k + 2] = z * c2 + p[1] * s2; }
     var tmp = [0, 0, 0], i, j, k;
@@ -126,38 +128,54 @@
     var g2 = ctx.createRadialGradient(cx, cy - Rr * .6, Rr * .1, cx, cy, Rr); g2.addColorStop(0, '#13254A'); g2.addColorStop(1, '#0B1224'); ctx.fillStyle = g2; ctx.beginPath(); ctx.arc(cx, cy, Rr, 0, 7); ctx.fill();
     for (i = 0; i < pts.length; i++) { pr(pts[i], tmp, 0); if (tmp[2] <= 0 || tmp[1] > h + 2) continue; ctx.fillStyle = 'rgba(135,184,243,' + (.18 + .7 * tmp[2]).toFixed(2) + ')'; var sz = 1 + tmp[2] * 1.1; ctx.fillRect(tmp[0], tmp[1], sz, sz); }
     ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    /* Visibility of a projected point (orthographic): in front of the horizon, or behind it but sticking out past the
+       globe's outline (high air arcs). Points just behind the horizon fade out over a short band so routes on the far side
+       disappear smoothly instead of popping as the globe turns fully round. */
+    var HV = new Float32Array(1), Vf = [], Vfs = routes.map(function (r) { return new Float32Array(r.p.length); });
+    function vis(Q, n) {
+      for (var i = 0; i < n; i++) { var k3 = i * 3, dx = (Q[k3] - cx) / Rr, dy = (Q[k3 + 1] - cy) / Rr, s = 1 - dx * dx - dy * dy, v = 1;
+        if (s > 0) { var d = Q[k3 + 2] - Math.sqrt(s); if (d < 0) v = Math.max(0, 1 + d / .08); }
+        Vf[i] = Q[k3 + 1] < h + 4 ? v : 0; }
+    }
     /* faint tracks */
     for (k = 0; k < routes.length; k++) {
       var r = routes[k], P = r.p, Q = r.q, n = P.length; for (i = 0; i < n; i++) pr(P[i], Q, i * 3);
-      ctx.strokeStyle = r.m.c; ctx.globalAlpha = r.m.base; ctx.lineWidth = 1.1; ctx.beginPath(); var pen = false;
-      for (i = 0; i < n; i++) { if (Q[i * 3 + 2] > -.02 && Q[i * 3 + 1] < h + 4) { pen ? ctx.lineTo(Q[i * 3], Q[i * 3 + 1]) : ctx.moveTo(Q[i * 3], Q[i * 3 + 1]); pen = true; } else pen = false; }
-      ctx.stroke();
+      Vf = Vfs[k]; vis(Q, n);
+      /* one path per run of fully visible segments (no overlapping caps); limb segments drawn separately with fade */
+      ctx.strokeStyle = r.m.c; ctx.lineWidth = 1.1; ctx.beginPath(); var run = false;
+      for (i = 1; i < n; i++) { var vf = Math.min(Vf[i - 1], Vf[i]), a3 = (i - 1) * 3, b3 = i * 3;
+        if (vf >= .999) { if (!run) { ctx.moveTo(Q[a3], Q[a3 + 1]); run = true; } ctx.lineTo(Q[b3], Q[b3 + 1]); }
+        else { if (run) { ctx.globalAlpha = r.m.base; ctx.stroke(); ctx.beginPath(); run = false; }
+          if (vf > 0) { ctx.globalAlpha = r.m.base * vf; ctx.beginPath(); ctx.moveTo(Q[a3], Q[a3 + 1]); ctx.lineTo(Q[b3], Q[b3 + 1]); ctx.stroke(); ctx.beginPath(); } } }
+      if (run) { ctx.globalAlpha = r.m.base; ctx.stroke(); }
+      ctx.globalAlpha = 1;
     }
     /* comets */
     ctx.globalCompositeOperation = 'lighter';
     for (k = 0; k < routes.length; k++) {
       var r = routes[k], Q = r.q, n = r.p.length, head = ((t + r.off) % r.per) / r.dur * (n - 1), tail = Math.max(5, (n - 1) * r.m.tail);
+      Vf = Vfs[k];
       if (head - tail > n - 1) continue;
       ctx.strokeStyle = r.m.c; ctx.lineWidth = r.m.w;
       for (j = Math.max(1, Math.floor(head - tail)); j <= Math.min(n - 1, Math.floor(head)); j++) {
-        var a = (j - 1) * 3, b = j * 3; if (Q[a + 2] < -.02 || Q[b + 2] < -.02) continue;
-        ctx.globalAlpha = Math.max(0, 1 - (head - j) / tail); ctx.beginPath(); ctx.moveTo(Q[a], Q[a + 1]); ctx.lineTo(Q[b], Q[b + 1]); ctx.stroke();
+        var a = (j - 1) * 3, b = j * 3, vf = Math.min(Vf[j - 1], Vf[j]); if (vf <= 0) continue;
+        ctx.globalAlpha = Math.max(0, 1 - (head - j) / tail) * vf; ctx.beginPath(); ctx.moveTo(Q[a], Q[a + 1]); ctx.lineTo(Q[b], Q[b + 1]); ctx.stroke();
       }
       if (head <= n - 1) {
-        var hi = Math.floor(head), f = head - hi, c0 = hi * 3, c1 = Math.min(n - 1, hi + 1) * 3;
-        if (Q[c0 + 2] > 0) {
+        var hi = Math.floor(head), f = head - hi, c0 = hi * 3, c1 = Math.min(n - 1, hi + 1) * 3, hv = Vf[hi] + (Vf[Math.min(n - 1, hi + 1)] - Vf[hi]) * f;
+        if (hv > 0) {
           var hx = Q[c0] + (Q[c1] - Q[c0]) * f, hy = Q[c0 + 1] + (Q[c1 + 1] - Q[c0 + 1]) * f;
-          ctx.globalAlpha = .9; ctx.drawImage(glow[r.mode], hx - 12, hy - 12, 24, 24);
-          ctx.globalAlpha = 1; ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(hx, hy, 1.9, 0, 7); ctx.fill();
+          ctx.globalAlpha = .9 * hv; ctx.drawImage(glow[r.mode], hx - 12, hy - 12, 24, 24);
+          ctx.globalAlpha = hv; ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(hx, hy, 1.9, 0, 7); ctx.fill();
         }
       }
     }
     ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
     /* hub pulses (no labels) */
     for (k = 0; k < hubs.length; k++) {
-      pr(hubs[k], tmp, 0); if (tmp[2] <= 0 || tmp[1] > h - 6) continue; var pu = (t * .7 + k * .29) % 1;
-      ctx.strokeStyle = 'rgba(255,255,255,' + ((1 - pu) * .5).toFixed(2) + ')'; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(tmp[0], tmp[1], 3 + pu * 9, 0, 7); ctx.stroke();
-      ctx.fillStyle = 'rgba(255,255,255,.9)'; ctx.beginPath(); ctx.arc(tmp[0], tmp[1], 2.1, 0, 7); ctx.fill();
+      pr(hubs[k], tmp, 0); Vf = HV; vis(tmp, 1); var hf = Vf[0]; if (hf <= 0) continue; var pu = (t * .7 + k * .29) % 1;
+      ctx.strokeStyle = 'rgba(255,255,255,' + ((1 - pu) * .5 * hf).toFixed(2) + ')'; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(tmp[0], tmp[1], 3 + pu * 9, 0, 7); ctx.stroke();
+      ctx.fillStyle = 'rgba(255,255,255,' + (.9 * hf).toFixed(2) + ')'; ctx.beginPath(); ctx.arc(tmp[0], tmp[1], 2.1, 0, 7); ctx.fill();
     }
   }
 
@@ -165,7 +183,7 @@
   var vis = true, run = false, t0 = performance.now();
   function tick(now) { if (!vis || document.hidden) { run = false; return; } frame((now - t0) / 1000); requestAnimationFrame(tick); }
   function go() { if (!run && vis && !document.hidden) { run = true; requestAnimationFrame(tick); } }
-  function still() { frame(6); }
+  function still() { frame(0); }
   function refit() { fit(); if (reduced) still(); }
   fit();
   var rt; window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(refit, 100); });
