@@ -53,12 +53,12 @@
 </div>
 </nav>
 <main id="main">
-<section class="hero">
-<div class="container">
-<div class="grid-2">
-<div class="fade-up visible">
+<section class="hero hz-hero" aria-labelledby="hero-title">
+<!-- Horizon globe: map, ports and routes are the same as the globe on the previous version of this site. The routes between well-known ports and hubs are decorative illustrations of the four transport modes (road, rail, sea, air). They do not show real shipments, customers, lanes or volumes. -->
+<canvas aria-hidden="true" data-land="assets/img/multimodalis-globe-land-mask.png" id="hz-globe"></canvas>
+<div class="container hz-copy">
 <div class="hero-tagline">Pricing engine for global transport logistics</div>
-<h1>
+<h1 id="hero-title">
 <span>From tariffs to real prices across</span><br/>
 <span id="rotating-term">all transport modes</span>
 </h1>
@@ -73,19 +73,8 @@
 <div class="hero-stat"><div class="stat-num">Supporting RFQ&nbsp;/ Tender</div></div>
 </div>
 </div>
-<div class="fade-up visible hero-globe">
-<div class="globe-wrapper">
-<canvas aria-hidden="true" data-map="./assets/img/multimodalis-globe-world-fill.png" id="globe-canvas"></canvas>
-<div class="globe-labels" id="globe-labels"></div>
-<div aria-hidden="true" class="globe-legend">
-<div class="globe-legend-item"><div class="globe-legend-line legend-air"></div>Air</div>
-<div class="globe-legend-item"><div class="globe-legend-line legend-ocean"></div>Ocean</div>
-<div class="globe-legend-item"><div class="globe-legend-line legend-rail"></div>Rail</div>
-<div class="globe-legend-item"><div class="globe-legend-line legend-road"></div>Road</div>
-</div>
-</div>
-</div>
-</div>
+<div class="hz-stage">
+<div aria-hidden="true" class="hz-legend"><span class="hz-m-road"><i></i>Road</span><span class="hz-m-rail"><i></i>Rail</span><span class="hz-m-sea"><i></i>Ocean</span><span class="hz-m-air"><i></i>Air</span></div>
 </div>
 </section>
 <section class="section" id="intro">
@@ -621,7 +610,6 @@ What Multimodalis Does
 </div>
 </footer>
 <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Organization", "name": "Multimodalis GmbH", "url": "https://multimodalis.com", "logo": "https://multimodalis.com/assets/logo/multimodalis-logo-512.png"}, {"@type": "SoftwareApplication", "name": "Multimodalis", "applicationCategory": "BusinessApplication", "operatingSystem": "Web", "inLanguage": "en", "description": "Rank door-to-door landed cost — not the ocean or road line alone. FCL, LCL, FTL, LTL, rail/truck and barge/truck intermodal, and air, with surcharges, locals and FX in one comparable price."}, {"@type": "FAQPage", "inLanguage": "en", "mainEntity": [{"@type": "Question", "name": "Which transport modes can be managed in Multimodalis?", "acceptedAnswer": {"@type": "Answer", "text": "Multimodalis is designed for FCL, LCL, FTL, LTL, rail/truck and barge/truck intermodal, and airfreight. Ocean can combine contract P2P with live carrier rates; intermodal includes KV / all-in zone surcharges; air uses chargeable weight with FSC/SSC; LTL includes piece–LDM and carrier rules. Legs combine into one landed price."}}, {"@type": "Question", "name": "Does Multimodalis calculate only tariffs or complete prices?", "acceptedAnswer": {"@type": "Answer", "text": "Multimodalis calculates complete prices. Base rates, surcharges, local charges, currency conversion and further pricing logic are included in the final result."}}, {"@type": "Question", "name": "Can Multimodalis be used for procurement and sales?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Sales generates versioned customer offers (group templates, PDF) from FCL, LTL, air and LCL rates. Procurement and tender teams run RFQs, collect supplier responses, track capacity and compare them to contracted tariffs."}}, {"@type": "Question", "name": "Can tariffs be shared selectively within our organization?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Tariffs are shared within your own organization — branches, teams and users — on your dedicated instance. Role-based access and OAuth / SAML / Enterprise SSO control who sees, maintains and releases which rates."}}, {"@type": "Question", "name": "How are tariffs and surcharges maintained?", "acceptedAnswer": {"@type": "Answer", "text": "Depending on the setup, tariffs can be imported, maintained by your team or managed jointly with Multimodalis. The platform is designed for scalable maintenance workflows."}}]}]}</script>
-<script src="assets/js/three.r128.min.js" defer></script>
-<script src="assets/js/globe.js" defer></script>
+<script src="assets/js/horizon-globe.js" defer></script>
 </body>
 </html>

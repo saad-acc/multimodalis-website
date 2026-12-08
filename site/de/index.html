@@ -53,12 +53,12 @@
 </div>
 </nav>
 <main id="main">
-<section class="hero">
-<div class="container">
-<div class="grid-2">
-<div class="fade-up visible">
+<section class="hero hz-hero" aria-labelledby="hero-title">
+<!-- Horizon globe: map, ports and routes are the same as the globe on the previous version of this site. The routes between well-known ports and hubs are decorative illustrations of the four transport modes (road, rail, sea, air). They do not show real shipments, customers, lanes or volumes. -->
+<canvas aria-hidden="true" data-land="../assets/img/multimodalis-globe-land-mask.png" id="hz-globe"></canvas>
+<div class="container hz-copy">
 <div class="hero-tagline">Pricing Engine für globale Transportlogistik</div>
-<h1>
+<h1 id="hero-title">
 <span>Von Tarifen zu realen Preisen über</span><br/>
 <span id="rotating-term">alle Verkehrsträger</span>
 </h1>
@@ -73,19 +73,8 @@
 <div class="hero-stat"><div class="stat-num">Unterstützt RFQ&nbsp;/ Ausschreibungen</div></div>
 </div>
 </div>
-<div class="fade-up visible hero-globe">
-<div class="globe-wrapper">
-<canvas aria-hidden="true" data-map="../assets/img/multimodalis-globe-world-fill.png" id="globe-canvas"></canvas>
-<div class="globe-labels" id="globe-labels"></div>
-<div aria-hidden="true" class="globe-legend">
-<div class="globe-legend-item"><div class="globe-legend-line legend-air"></div>Luft</div>
-<div class="globe-legend-item"><div class="globe-legend-line legend-ocean"></div>See</div>
-<div class="globe-legend-item"><div class="globe-legend-line legend-rail"></div>Bahn</div>
-<div class="globe-legend-item"><div class="globe-legend-line legend-road"></div>Straße</div>
-</div>
-</div>
-</div>
-</div>
+<div class="hz-stage">
+<div aria-hidden="true" class="hz-legend"><span class="hz-m-road"><i></i>Straße</span><span class="hz-m-rail"><i></i>Bahn</span><span class="hz-m-sea"><i></i>See</span><span class="hz-m-air"><i></i>Luft</span></div>
 </div>
 </section>
 <section class="section" id="intro">
@@ -621,7 +610,6 @@ Was Multimodalis leistet
 </div>
 </footer>
 <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Organization", "name": "Multimodalis GmbH", "url": "https://multimodalis.com", "logo": "https://multimodalis.com/assets/logo/multimodalis-logo-512.png"}, {"@type": "SoftwareApplication", "name": "Multimodalis", "applicationCategory": "BusinessApplication", "operatingSystem": "Web", "inLanguage": "de", "description": "Bewerten Sie den Tür-zu-Tür-Landed-Cost — nicht nur die See- oder Straßenzeile. FCL, LCL, FTL, LTL, Bahn/Lkw- und Binnenschiff/Lkw-Intermodal sowie Luft, mit Zuschlägen, Lokalkosten und FX in einem vergleichbaren Preis."}, {"@type": "FAQPage", "inLanguage": "de", "mainEntity": [{"@type": "Question", "name": "Welche Verkehrsträger können in Multimodalis abgebildet werden?", "acceptedAnswer": {"@type": "Answer", "text": "Multimodalis ist für FCL, LCL, FTL, LTL, Bahn/Lkw- und Binnenschiff/Lkw-Intermodal sowie Luftfracht ausgelegt. Seefracht kombiniert Kontrakt-P2P mit live Carrier-Raten; Intermodal enthält KV- / All-in-Zonenzuschläge; Luft nutzt Chargeable Weight mit FSC/SSC; LTL umfasst Stück–LDM und Carrier-Regeln. Abschnitte werden zu einem Landed Price kombiniert."}}, {"@type": "Question", "name": "Berechnet Multimodalis nur Tarife oder vollständige Preise?", "acceptedAnswer": {"@type": "Answer", "text": "Multimodalis berechnet vollständige Preise. Basisraten, Zuschläge, lokale Kosten, Währungsumrechnung und weitere Preislogik fließen in das Endergebnis ein."}}, {"@type": "Question", "name": "Kann Multimodalis für Einkauf und Vertrieb genutzt werden?", "acceptedAnswer": {"@type": "Answer", "text": "Ja. Der Vertrieb erstellt versionierte Kundenangebote (Gruppentemplates, PDF) aus FCL-, LTL-, Luft- und LCL-Raten. Einkauf und Tender führen RFQs, sammeln Lieferantenantworten, tracken Kapazität und vergleichen sie mit Kontrakttarifen."}}, {"@type": "Question", "name": "Können Tarife innerhalb unserer Organisation gezielt freigegeben werden?", "acceptedAnswer": {"@type": "Answer", "text": "Ja. Tarife werden innerhalb Ihrer eigenen Organisation geteilt — Niederlassungen, Teams und Nutzer — auf Ihrer dedizierten Instanz. Rollenbasierter Zugriff und OAuth / SAML / Enterprise-SSO steuern, wer welche Raten sieht, pflegt und freigibt."}}, {"@type": "Question", "name": "Wie werden Tarife und Zuschläge gepflegt?", "acceptedAnswer": {"@type": "Answer", "text": "Je nach Setup können Tarife importiert, durch Ihr Team gepflegt oder gemeinsam mit Multimodalis verwaltet werden. Die Plattform ist auf skalierbare Pflegeprozesse ausgelegt."}}]}]}</script>
-<script src="../assets/js/three.r128.min.js" defer></script>
-<script src="../assets/js/globe.js" defer></script>
+<script src="../assets/js/horizon-globe.js" defer></script>
 </body>
 </html>

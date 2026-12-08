@@ -48,6 +48,7 @@
     };
     reserveHeight();
     window.addEventListener('resize', reserveHeight);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(reserveHeight); /* re-measure once Geist has loaded */
     rotEl.setAttribute('aria-hidden', 'true');
     typeNext();
   }
