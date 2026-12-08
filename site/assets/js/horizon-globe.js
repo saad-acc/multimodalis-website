@@ -9,7 +9,6 @@
   if (!cv || !cv.getContext) return;
   var hero = cv.parentNode, ctx = cv.getContext('2d'), D = Math.PI / 180;
   var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var lang = document.documentElement.lang === 'de' ? 'de' : 'en';
 
   /* ── Ports / hubs: verbatim from live globe.js (hub:true = inland endpoint, no label, no marker, not an air endpoint) ── */
   var CITIES = [
@@ -333,16 +332,4 @@
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(refit);
   /* the globe starts as soon as the land mask has loaded (or failed: the globe then runs without land dots) */
   if (landUrl) { var im = new Image(); im.onload = function () { try { sampleLand(im); } catch (e) {} start(); }; im.onerror = start; im.src = landUrl; } else start();
-
-  /* Example price card: cost split bars + total count-up. Illustrative example – not a market quote. */
-  var items = [[210, 'road'], [150, 'sea'], [1400, 'sea'], [520, 'sea'], [96, 'sea'], [900, 'sea'], [110, 'sea'], [260, 'sea'], [340, 'sea'], [135, 'sea'], [290, 'road']];
-  var col = { road: '#949BA5', sea: '#0294AB' };
-  var bars = document.getElementById('hz-bars');
-  if (bars) items.forEach(function (it, i) { var e = document.createElement('i'); e.style.flex = it[0]; e.style.background = col[it[1]]; e.style.animationDelay = (.4 + i * .06) + 's'; bars.appendChild(e); });
-  var tot = document.getElementById('hz-total');
-  if (tot && !reduced) {
-    var to = +tot.getAttribute('data-total'), fmt = function (n) { return lang === 'de' ? n.toLocaleString('de-DE') + '\u00A0€' : '€' + n.toLocaleString('en-US'); }, s0 = null;
-    var step = function (t) { s0 = s0 || t; var p = Math.min(1, (t - s0) / 1800), e = 1 - Math.pow(1 - p, 3); tot.textContent = fmt(Math.round(to * e)); if (p < 1) requestAnimationFrame(step); };
-    requestAnimationFrame(step);
-  }
 })();
